@@ -1,4 +1,3 @@
-
 module
 
 import all NonEmpty.ArrayCorrectByConstruction.Basic
@@ -238,13 +237,14 @@ theorem mapFinIdx_push {xs : NonEmptyArray α} {a : α} {f : (i : Nat) → α �
   · simp only [toArr, push, _root_.Array.size_mapFinIdx, Array.size_append,
     List.size_toArray, List.length_cons, List.length_nil, Nat.zero_add, Array.size_push, size,
     mapFinIdx_tail] at *
+    simp only [mapFinIdx, Array.mapFinIdx_push, Array.size_push, Array.size_mapFinIdx]
   · intro i h1 h2
     simp only [toArr, mapFinIdx, push, _root_.Array.mapFinIdx_push, Array.getElem_append,
       List.size_toArray, List.length_cons, List.length_nil, Nat.zero_add, Nat.lt_one_iff,
       List.getElem_toArray, List.getElem_singleton, Array.getElem_push, _root_.Array.size_mapFinIdx,
       _root_.Array.getElem_mapFinIdx, dite_eq_ite, size] at *
     repeat split
-    all_goals (congr <;> (simp only [toArr, push, toArr_mapFinIdx, _root_.Array.size_mapFinIdx,
+    all_goals (congr <;> (simp only [toArr, push,
       Array.size_append, List.size_toArray, List.length_cons, List.length_nil, Nat.zero_add,
       Array.size_push, size] at *; grind only))
 
