@@ -877,7 +877,7 @@ instance : LawfulApplicative NonEmptyArray where
           List.nil_append, Array.map_flatMap, List.map_cons, List.map_map, Array.flatMap_map,
           Function.comp_apply, Array.flatMap_assoc, Array.flatMap_append, List.flatMap_toArray,
           List.flatMap_cons, List.flatMap_nil, List.append_nil] at *
-        grind only [usr Array.append_assoc, = List.append_toArray, = List.cons_append, #1fa4, #118b]
+        grind only [usr Array.append_assoc, = List.append_toArray, = List.cons_append, #a0af, #05ca]
 
   seqLeft_eq x y := by
     simp only [SeqLeft.seqLeft, Seq.seq, NonEmptyArray.seq, Functor.map, NonEmptyArray.map,

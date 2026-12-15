@@ -145,7 +145,7 @@ theorem mapIdx_spec {f : Nat → α → β} {xs : NonEmptyArray α}
       subst h_1
       simp_all only [toArr, Array.size_append, List.size_toArray, List.length_cons, List.length_nil,  Nat.zero_add,
         size_mapIdx, size, _root_.Array.size_mapIdx]
-    · next h0 => grind only [#0168]
+    · next h0 => grind only [#5374]
 
 @[simp, grind =] theorem toList_mapIdx {f : Nat → α → β} {xs : NonEmptyArray α} :
     (xs.mapIdx f).toList = xs.toList.mapIdx (fun i a => f i a) := by

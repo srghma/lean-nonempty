@@ -98,7 +98,7 @@ instance : LawfulGetElem (NonEmptyList α) Nat α (fun as i => i < as.length) wh
 @[simp] theorem toList_getElem (as : NonEmptyList α) (i : Nat) (h : i < as.length) :
     as.toList[i]'(by simp only [length_toList]; exact h) = as[i] := by
   simp only [GetElem.getElem];
-  grind only [= List.get_eq_getElem, = List.getElem_cons, = List.getElem_cons_succ, #e5b2]
+  grind only [= List.get_eq_getElem, = List.getElem_cons, = List.getElem_cons_succ, #574c]
 
 @[simp] theorem getElem?_eq_toList_getElem? (as : NonEmptyList α) (i : Nat) :
     as[i]? = as.toList[i]? := by
@@ -540,9 +540,8 @@ instance : HAppend (NonEmptyList α) (List α) (NonEmptyList α) := ⟨appendLis
     | succ i' => rfl
 
 @[simp] theorem length_reverse (xs : NonEmptyList α) : xs.reverse.length = xs.length := by
-  simp_all only [length, Nat.add_left_cancel_iff]
   grind only [reverse, fromList, = List.length_reverse, = List.length_cons, = List.getElem_reverse,
-    = List.length_take, = List.length_drop, = Nat.min_def, #ee7d]
+    = List.length_take, = List.length_drop, = Nat.min_def, #19a4]
 
 @[simp] theorem toList_reverse (xs : NonEmptyList α) : xs.reverse.toList = xs.toList.reverse := by
   simp only [reverse, toList_fromList]
@@ -825,7 +824,7 @@ instance : LawfulMonad NonEmptyList where
     · simp_all only [NonEmptyList.map_tail]
       simp only [bind, pure, NonEmptyList.singleton, NonEmptyList.flatten, List.mapNonEmptyList,
         NonEmptyList.toList, id_eq, List.map_eq_flatMap, flatMap_flatMap_aux, List.nil_append]
-      grind only [= List.flatMap_cons, = List.flatMap_nil, #f72f, #fbf7]
+      rfl
 
   bind_map f x := by
     apply NonEmptyList.ext
@@ -844,7 +843,7 @@ instance : LawfulMonad NonEmptyList where
         List.map_append, List.flatMap_append, List.append_assoc]
       simp_all only [List.append_cancel_left_eq]
       simp only [List.map_eq_flatMap, flatMap_flatMap_aux]
-      grind only [= List.flatMap_cons, =_ List.cons_append, = List.flatMap_nil, #c1fa, #a83c]
+      simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, List.cons_append]
 section
 
 -- Macro for creating non-empty list literals
