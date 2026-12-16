@@ -8,10 +8,10 @@ public section
 
 namespace NonEmpty.ListCorrectByConstruction
 
-instance [Lean.ToJson α] : Lean.ToJson (NonEmptyList α) where
+@[inline] instance [Lean.ToJson α] : Lean.ToJson (NonEmptyList α) where
   toJson xs := Lean.toJson (xs.toList)
 
-instance [Lean.FromJson α] : Lean.FromJson (NonEmptyList α) where
+@[inline] instance [Lean.FromJson α] : Lean.FromJson (NonEmptyList α) where
   fromJson? j := do
     let arr ← Lean.fromJson? j
     match NonEmptyList.fromList? arr with

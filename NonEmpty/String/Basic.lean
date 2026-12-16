@@ -12,7 +12,7 @@ structure NonEmptyString where
 -- instance : CoeOut NonEmptyString String where
 --   coe s := s.toString
 
-instance : ToString NonEmptyString where
+@[inline] instance : ToString NonEmptyString where
   toString s := s.toString
 
 namespace NonEmptyString
@@ -26,37 +26,37 @@ abbrev fromLChar? (cs : List Char) : Option NonEmptyString := fromString? (Strin
 
 @[simp] theorem toString_ne_empty (s : NonEmptyString) : s.toString ≠ "" := s.isNonEmpty
 
-instance : Append NonEmptyString where
+@[inline] instance : Append NonEmptyString where
   append s1 s2 := ⟨s1.toString ++ s2.toString, by simp only [ne_eq, String.append_eq_empty_iff,
     toString_ne_empty, and_self, not_false_eq_true]⟩
 
-instance : HAppend String NonEmptyString NonEmptyString where
+@[inline] instance : HAppend String NonEmptyString NonEmptyString where
   hAppend s1 s2 := ⟨s1 ++ s2.toString, by simp only [ne_eq, String.append_eq_empty_iff,
     toString_ne_empty, and_false, not_false_eq_true]⟩
 
-instance : HAppend NonEmptyString String NonEmptyString where
+@[inline] instance : HAppend NonEmptyString String NonEmptyString where
   hAppend s1 s2 := ⟨s1.toString ++ s2, by simp only [ne_eq, String.append_eq_empty_iff,
     toString_ne_empty, false_and, not_false_eq_true]⟩
 
-instance : LT NonEmptyString where
+@[inline] instance : LT NonEmptyString where
   lt a b := a.toString < b.toString
 
-instance : LE NonEmptyString where
+@[inline] instance : LE NonEmptyString where
   le a b := a.toString ≤ b.toString
 
-instance (a b : NonEmptyString) : Decidable (a < b) :=
+@[inline] instance (a b : NonEmptyString) : Decidable (a < b) :=
   inferInstanceAs (Decidable (a.toString < b.toString))
 
-instance (a b : NonEmptyString) : Decidable (a ≤ b) :=
+@[inline] instance (a b : NonEmptyString) : Decidable (a ≤ b) :=
   inferInstanceAs (Decidable (a.toString ≤ b.toString))
 
-instance : Min NonEmptyString where
+@[inline] instance : Min NonEmptyString where
   min a b := if a ≤ b then a else b
 
-instance : Max NonEmptyString where
+@[inline] instance : Max NonEmptyString where
   max a b := if a ≤ b then b else a
 
-instance {m : Type u → Type v} [Monad m] : ForIn m NonEmptyString Char where
+@[inline] instance {m : Type u → Type v} [Monad m] : ForIn m NonEmptyString Char where
   forIn s init f := forIn s.toString init f
 
 end NonEmptyString

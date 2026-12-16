@@ -14,10 +14,10 @@ structure NonEmptyList (α : Type u) where
   tail : List α
   deriving BEq, Hashable, Ord, Repr, DecidableEq, ReflBEq, LawfulBEq
 
-instance [ToString α] : ToString (NonEmptyList α) where
+@[inline] instance [ToString α] : ToString (NonEmptyList α) where
   toString a := "!" ++ toString ([a.head] ++ a.tail)
 
-instance [Inhabited α] : Inhabited (NonEmptyList α) where
+@[inline] instance [Inhabited α] : Inhabited (NonEmptyList α) where
   default := ⟨default, []⟩
 
 namespace NonEmptyList
@@ -48,7 +48,7 @@ namespace NonEmptyList
 -- @[always_inline] abbrev getElem? (as : NonEmptyList α) (i : Nat) : Option α :=
 --   if h : i < as.length then some (as.getElem i h) else none
 
-instance : GetElem (NonEmptyList α) Nat α (fun as i => i < as.length) where
+@[inline] instance : GetElem (NonEmptyList α) Nat α (fun as i => i < as.length) where
   getElem as i h :=
     match i with
   | 0 => as.head
@@ -60,7 +60,7 @@ instance : GetElem (NonEmptyList α) Nat α (fun as i => i < as.length) where
       omega
     as.tail[n]'this
 
-instance : GetElem? (NonEmptyList α) Nat α (fun as i => i < as.length) where
+@[inline] instance : GetElem? (NonEmptyList α) Nat α (fun as i => i < as.length) where
   getElem? as i := if h : i < as.length then as[i]'h else none
 
 -- @[simp] theorem getElem?_def (as : NonEmptyList α) (i : Nat) [Decidable (i < as.length)] :
@@ -201,9 +201,9 @@ def toListAppend (xs : NonEmptyList α) (l : List α) : List α := xs.toList ++ 
 
 @[simp] def isEmpty (_xs : NonEmptyList α) : Bool := false
 
-def back (xs : NonEmptyList α) : α := xs.tail.getLast? |>.getD xs.head
-def back! [Inhabited α] (xs : NonEmptyList α) : α := xs.back
-def back? (xs : NonEmptyList α) : Option α := some xs.back
+@[inline] def back (xs : NonEmptyList α) : α := xs.tail.getLast? |>.getD xs.head
+@[inline] def back! [Inhabited α] (xs : NonEmptyList α) : α := xs.back
+@[inline] def back? (xs : NonEmptyList α) : Option α := some xs.back
 
 @[simp] theorem toList_back (xs : NonEmptyList α) : xs.toList.getLast (by simp_all only [toList, ne_eq, reduceCtorEq,
   not_false_eq_true]) = xs.back := by
@@ -237,22 +237,22 @@ def back? (xs : NonEmptyList α) : Option α := some xs.back
   next i h n_1 h_1 => simp_all only [length, List.length_ofFn, Nat.succ_eq_add_one]
 
 -- Modifications returning NonEmptyList
-def concat (xs : NonEmptyList α) (a : α) : NonEmptyList α :=
+@[inline] def concat (xs : NonEmptyList α) (a : α) : NonEmptyList α :=
   ⟨xs.head, xs.tail.concat a⟩
 
-def set (xs : NonEmptyList α) (i : Nat) (a : α) (h : i < xs.length) : NonEmptyList α :=
+@[inline] def set (xs : NonEmptyList α) (i : Nat) (a : α) (h : i < xs.length) : NonEmptyList α :=
   if h0 : i = 0 then
     ⟨a, xs.tail⟩
   else
     have : i - 1 < xs.tail.length := by simp only [length] at h; omega
     ⟨xs.head, xs.tail.set (i - 1) a⟩
 
-def set! (xs : NonEmptyList α) (i : Nat) (a : α) : NonEmptyList α :=
+@[inline] def set! (xs : NonEmptyList α) (i : Nat) (a : α) : NonEmptyList α :=
   if h : i < xs.length then xs.set i a h else
     have : Inhabited (NonEmptyList α) := ⟨xs⟩
     panic! "invalid index"
 
-def modify (xs : NonEmptyList α) (i : Nat) (f : α → α) : NonEmptyList α :=
+@[inline] def modify (xs : NonEmptyList α) (i : Nat) (f : α → α) : NonEmptyList α :=
   if h : i < xs.length then
     if h0 : i = 0 then ⟨f xs.head, xs.tail⟩
     else

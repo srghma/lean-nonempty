@@ -16,57 +16,73 @@ Despite the historical name, this intentionally wraps `String.Slice`, not `Subst
 structure NonEmptyStringSlice where
   toSlice : String.Slice
   isNonEmpty : toSlice.isEmpty = false := by decide
-  deriving Hashable, Ord --, Repr, DecidableEq, BEq, ReflBEq, LawfulBEq
+  deriving Hashable, Ord
 
 -- TODO: if uncomment then HAppend ++ will stop working (macro called binop% which aggressively attempts to unify the operands to a single, homogeneous type before considering heterogeneous HAppend instances)
 -- instance : CoeOut NonEmptyStringSlice String.Slice where
 --   coe s := s.toSlice
 
-instance : ToString NonEmptyStringSlice where
+@[inline] instance : ToString NonEmptyStringSlice where
   toString s := s.toSlice.toString
 
 -- instance : Repr NonEmptyStringSlice where
 --   reprPrec s p := reprPrec s.toSlice p
 
-instance : BEq NonEmptyStringSlice where
+@[inline] instance : BEq NonEmptyStringSlice where
   beq a b := a.toSlice == b.toSlice
 
 instance : ReflBEq NonEmptyStringSlice where
   rfl {a} := ReflBEq.rfl (a := a.toSlice)
 
--- instance : LawfulBEq NonEmptyStringSlice where
---   eq_of_beq {a b} h := by
---     have h' : a.toSlice = b.toSlice := eq_of_beq h
---     cases a
---     cases b
---     congr
---   rfl {a} := ReflBEq.rfl (a := a.toSlice)
+-- instance : LawfulBEq NonEmptyStringSlice where -- IMPOSSIBLE
 
-instance : Hashable NonEmptyStringSlice where
+@[inline] instance : DecidableEq NonEmptyStringSlice := fun a b =>
+  match decEq a.toSlice.str b.toSlice.str with
+  | isFalse h => isFalse fun heq => h (congrArg (fun x => x.toSlice.str) heq)
+  | isTrue hstr =>
+    match decEq a.toSlice.startInclusive.offset b.toSlice.startInclusive.offset with
+    | isFalse h => isFalse fun heq => by cases heq; exact h rfl
+    | isTrue hstart =>
+      match decEq a.toSlice.endExclusive.offset b.toSlice.endExclusive.offset with
+      | isFalse h => isFalse fun heq => by cases heq; exact h rfl
+      | isTrue hend => isTrue (by
+          cases a with | mk sa ha =>
+          cases b with | mk sb hb =>
+          cases sa with | mk s1 st1 en1 hle1 =>
+          cases sb with | mk s2 st2 en2 hle2 =>
+          dsimp at hstr hstart hend
+          subst hstr
+          cases st1; cases st2
+          cases en1; cases en2
+          dsimp at hstart hend
+          subst hstart hend
+          rfl)
+
+@[inline] instance : Hashable NonEmptyStringSlice where
   hash s := hash s.toSlice
 
-instance : LT NonEmptyStringSlice where
+@[inline] instance : LT NonEmptyStringSlice where
   lt a b := a.toSlice < b.toSlice
 
-instance : LE NonEmptyStringSlice where
+@[inline] instance : LE NonEmptyStringSlice where
   le a b := a.toSlice ≤ b.toSlice
 
-instance (a b : NonEmptyStringSlice) : Decidable (a < b) :=
+@[inline] instance (a b : NonEmptyStringSlice) : Decidable (a < b) :=
   inferInstanceAs (Decidable (a.toSlice < b.toSlice))
 
-instance (a b : NonEmptyStringSlice) : Decidable (a ≤ b) :=
+@[inline] instance (a b : NonEmptyStringSlice) : Decidable (a ≤ b) :=
   inferInstanceAs (Decidable (a.toSlice ≤ b.toSlice))
 
-instance : Min NonEmptyStringSlice where
+@[inline] instance : Min NonEmptyStringSlice where
   min a b := if a ≤ b then a else b
 
-instance : Max NonEmptyStringSlice where
+@[inline] instance : Max NonEmptyStringSlice where
   max a b := if a ≤ b then b else a
 
-instance {m : Type u → Type v} [Monad m] : ForIn m NonEmptyStringSlice Char where
+@[inline] instance {m : Type u → Type v} [Monad m] : ForIn m NonEmptyStringSlice Char where
   forIn s init f := forIn s.toSlice init f
 
-instance : Ord NonEmptyStringSlice where
+@[inline] instance : Ord NonEmptyStringSlice where
   compare a b := compare a.toSlice b.toSlice
 
 namespace NonEmptyStringSlice
@@ -101,17 +117,17 @@ namespace NonEmptyStringSlice
 @[inline] def back (s : NonEmptyStringSlice) : Char :=
   s.toSlice.back
 
-instance : HAppend String.Slice NonEmptyStringSlice NonEmptyStringSlice where
+@[inline] instance : HAppend String.Slice NonEmptyStringSlice NonEmptyStringSlice where
   hAppend s1 s2 := ⟨(s1.copy ++ s2.toString).toSlice, by simp only [String.isEmpty_toSlice,
     String.isEmpty_eq_false_iff, ne_eq, String.append_eq_empty_iff, String.Slice.copy_eq_empty_iff,
     toString_ne_empty, and_false, not_false_eq_true]⟩
 
-instance : HAppend NonEmptyStringSlice String.Slice NonEmptyStringSlice where
+@[inline] instance : HAppend NonEmptyStringSlice String.Slice NonEmptyStringSlice where
   hAppend s1 s2 := ⟨(s1.toString ++ s2.copy).toSlice, by simp only [String.isEmpty_toSlice,
     String.isEmpty_eq_false_iff, ne_eq, String.append_eq_empty_iff, toString_ne_empty,
     String.Slice.copy_eq_empty_iff, false_and, not_false_eq_true]⟩
 
-instance : Append NonEmptyStringSlice where
+@[inline] instance : Append NonEmptyStringSlice where
   append s1 s2 := ⟨(s1.toString ++ s2.toString).toSlice, by simp only [String.isEmpty_toSlice,
     String.isEmpty_eq_false_iff, ne_eq, String.append_eq_empty_iff, toString_ne_empty, and_self,
     not_false_eq_true]⟩

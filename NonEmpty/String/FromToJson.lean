@@ -8,10 +8,10 @@ public section
 
 namespace NonEmpty.String
 
-instance : Lean.ToJson NonEmptyString where
+@[inline] instance : Lean.ToJson NonEmptyString where
   toJson s := Lean.toJson s.toString
 
-instance : Lean.FromJson NonEmptyString where
+@[inline] instance : Lean.FromJson NonEmptyString where
   fromJson? j := do
     let s ← Lean.fromJson? j
     match NonEmptyString.fromString? s with
