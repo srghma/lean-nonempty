@@ -1,5 +1,8 @@
 module
 
+public meta import NonEmpty.Array.Basic
+public meta import NonEmpty.List.Basic
+public meta import NonEmpty.StringSlice.Basic
 import all NonEmpty.Array
 import all NonEmpty.List
 import all NonEmpty.String

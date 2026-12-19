@@ -16,6 +16,7 @@ structure NonEmptyHashSet (α : Type u) [BEq α] [Hashable α] where
 
 namespace NonEmptyHashSet
 
+-- NOTE: wont work for String.Slice bc it cannot have LawfulHashable
 @[inline] def singleton {α : Type u} [BEq α] [Hashable α] [EquivBEq α] [LawfulHashable α]
     (a : α) : NonEmptyHashSet α :=
   ⟨(∅ : Std.HashSet α).insert a, Std.HashSet.isEmpty_insert⟩

@@ -4,6 +4,7 @@ public import NonEmpty.ArrayCorrectByConstruction
 public import NonEmpty.ListCorrectByConstruction
 public import NonEmpty.List
 public import NonEmpty.HashSet
+public import NonEmpty.HashSetCorrectByConstruction
 public import NonEmpty.String
 public import NonEmpty.StringSlice
 public import NonEmpty.StringTrimmed

@@ -1,0 +1,198 @@
+module
+
+public import NonEmpty.ListCorrectByConstruction.Basic
+public import Std.Data.HashSet.Basic
+import Std.Data.DHashMap.Internal.Defs
+import Std.Data.DHashMap.Internal.RawLemmas
+import Aesop
+
+@[expose] public section
+
+namespace NonEmpty.HashSet
+
+open NonEmpty.ListCorrectByConstruction
+
+structure NonEmptyHashSet (α : Type u) [BEq α] [Hashable α] where
+  toHashSet : Std.HashSet α
+  isNonEmpty : toHashSet.isEmpty = false
+
+namespace NonEmptyHashSet
+
+/-! ### Private non-emptiness lemmas (without `[EquivBEq α]` / `[LawfulHashable α]`) -/
+
+private def EmptyOrNonEmpty {α : Type u} {β : α → Type v} (m : Std.DHashMap.Raw α β) : Prop :=
+  (∀ i (hi : i < m.buckets.size), m.buckets[i] = .nil) ∨ m.size ≠ 0
+
+private theorem isEmpty_eq_false_iff_size_ne_zero {α : Type u} [BEq α] [Hashable α]
+    (s : Std.HashSet α) : s.isEmpty = false ↔ s.inner.inner.inner.size ≠ 0 := by
+  dsimp [Std.HashSet.isEmpty, Std.HashMap.isEmpty, Std.DHashMap.isEmpty, Std.DHashMap.Raw.isEmpty]
+  apply Iff.intro
+  · intro a
+    apply Aesop.BuiltinRules.not_intro
+    intro a_1
+    sorry
+  · intro a
+    sorry
+
+private theorem size_expandIfNecessary {α : Type u} {β : α → Type v} [BEq α] [Hashable α]
+    (m : Std.DHashMap.Internal.Raw₀ α β) :
+    (Std.DHashMap.Internal.Raw₀.expandIfNecessary m).val.size = m.val.size := by
+  rcases m with ⟨⟨size, buckets⟩, h⟩
+  dsimp [Std.DHashMap.Internal.Raw₀.expandIfNecessary]
+  split
+  · rfl
+  · rfl
+
+private theorem emptyOrNonEmpty_empty {α : Type u} {β : α → Type v} (c : Nat) :
+    EmptyOrNonEmpty (Std.DHashMap.Internal.Raw₀.emptyWithCapacity (α := α) (β := β) c).val := by
+  left
+  intro i hi
+  simp [Std.DHashMap.Internal.Raw₀.buckets_emptyWithCapacity]
+
+private theorem size_insertIfNew_ne_zero {α : Type u} {β : α → Type v} [BEq α] [Hashable α]
+    {m : Std.DHashMap.Internal.Raw₀ α β} (hm : EmptyOrNonEmpty m.val) (a : α) (b : β a) :
+    (Std.DHashMap.Internal.Raw₀.insertIfNew m a b).val.size ≠ 0 := by
+  rcases m with ⟨⟨size, buckets⟩, h⟩
+  simp [EmptyOrNonEmpty] at hm
+  rcases hm with (hallnil | hsize)
+  · let idx := Std.DHashMap.Internal.mkIdx buckets.size h (hash a)
+    have hidx : idx.val.toNat < buckets.size := idx.property
+    have hnil : buckets[idx.val.toNat] = .nil := hallnil idx.val.toNat hidx
+    dsimp [Std.DHashMap.Internal.Raw₀.insertIfNew]
+    simp [idx, hnil]
+  · dsimp [Std.DHashMap.Internal.Raw₀.insertIfNew]
+    split
+    · simpa using hsize
+    · rw [size_expandIfNecessary]
+      simp
+
+private theorem size_containsThenInsertIfNew_snd_ne_zero {α : Type u} {β : α → Type v}
+    [BEq α] [Hashable α] {m : Std.DHashMap.Internal.Raw₀ α β}
+    (hm : EmptyOrNonEmpty m.val) (a : α) (b : β a) :
+    (Std.DHashMap.Internal.Raw₀.containsThenInsertIfNew m a b).2.val.size ≠ 0 := by
+  rw [Std.DHashMap.Internal.Raw₀.containsThenInsertIfNew_snd]
+  exact size_insertIfNew_ne_zero hm a b
+
+private theorem emptyOrNonEmpty_insertIfNew {α : Type u} {β : α → Type v} [BEq α] [Hashable α]
+    {m : Std.DHashMap.Internal.Raw₀ α β} (hm : EmptyOrNonEmpty m.val) (a : α) (b : β a) :
+    EmptyOrNonEmpty (Std.DHashMap.Internal.Raw₀.insertIfNew m a b).val := by
+  right
+  exact size_insertIfNew_ne_zero hm a b
+
+private theorem emptyOrNonEmpty_insertManyIfNewUnit_list {α : Type u} [BEq α] [Hashable α]
+    (l : List α) {m : Std.DHashMap.Internal.Raw₀ α (fun _ => Unit)}
+    (hm : EmptyOrNonEmpty m.val) :
+    EmptyOrNonEmpty (Std.DHashMap.Internal.Raw₀.Const.insertManyIfNewUnit m l).val.val := by
+  let result := Std.DHashMap.Internal.Raw₀.Const.insertManyIfNewUnit m l
+  apply result.2 (fun (m' : Std.DHashMap.Internal.Raw₀ α (fun _ => Unit)) => EmptyOrNonEmpty m'.val)
+  · intro m'' a b hP
+    exact emptyOrNonEmpty_insertIfNew hP a b
+  · exact hm
+
+private theorem isEmpty_insert_emptyWithCapacity {α : Type u} [BEq α] [Hashable α]
+    (c : Nat) (a : α) :
+    ((Std.HashSet.emptyWithCapacity c).insert a).isEmpty = false := by
+  rw [isEmpty_eq_false_iff_size_ne_zero]
+  dsimp [Std.HashSet.insert, Std.HashMap.insertIfNew, Std.DHashMap.insertIfNew]
+  apply size_insertIfNew_ne_zero
+  exact emptyOrNonEmpty_empty c
+
+private theorem isEmpty_insert_of_isEmpty_eq_false {α : Type u} [BEq α] [Hashable α]
+    {s : Std.HashSet α} (hs : s.isEmpty = false) (a : α) :
+    (s.insert a).isEmpty = false := by
+  rw [isEmpty_eq_false_iff_size_ne_zero] at hs
+  rw [isEmpty_eq_false_iff_size_ne_zero]
+  dsimp [Std.HashSet.insert, Std.HashMap.insertIfNew, Std.DHashMap.insertIfNew]
+  apply size_insertIfNew_ne_zero
+  right
+  exact hs
+
+private theorem isEmpty_containsThenInsert_snd {α : Type u} [BEq α] [Hashable α]
+    {s : Std.HashSet α} (hs : s.isEmpty = false) (a : α) :
+    (s.containsThenInsert a).2.isEmpty = false := by
+  rw [isEmpty_eq_false_iff_size_ne_zero] at hs
+  rw [isEmpty_eq_false_iff_size_ne_zero]
+  dsimp [Std.HashSet.containsThenInsert, Std.HashMap.containsThenInsertIfNew, Std.DHashMap.containsThenInsertIfNew]
+  rw [Std.DHashMap.Internal.Raw₀.containsThenInsertIfNew_snd]
+  apply size_insertIfNew_ne_zero
+  right
+  exact hs
+
+private theorem isEmpty_insert_ofList {α : Type u} [BEq α] [Hashable α]
+    (l : List α) (a : α) :
+    ((Std.HashSet.ofList l).insert a).isEmpty = false := by
+  rw [isEmpty_eq_false_iff_size_ne_zero]
+  dsimp [Std.HashSet.insert, Std.HashMap.insertIfNew, Std.DHashMap.insertIfNew]
+  apply size_insertIfNew_ne_zero
+  have h_empty : EmptyOrNonEmpty (Std.DHashMap.Internal.Raw₀.emptyWithCapacity (α := α) (β := fun _ => Unit)).val :=
+    emptyOrNonEmpty_empty _
+  exact emptyOrNonEmpty_insertManyIfNewUnit_list l h_empty
+
+/-! ### Public API (no `[EquivBEq α]` or `[LawfulHashable α]`) -/
+
+@[inline] def singleton {α : Type u} [BEq α] [Hashable α]
+    (a : α) : NonEmptyHashSet α :=
+  ⟨(∅ : Std.HashSet α).insert a, isEmpty_insert_emptyWithCapacity _ a⟩
+
+abbrev insert {α : Type u} [BEq α] [Hashable α]
+    (s : NonEmptyHashSet α) (a : α) : NonEmptyHashSet α :=
+  ⟨s.toHashSet.insert a, isEmpty_insert_of_isEmpty_eq_false s.isNonEmpty a⟩
+
+@[inline] instance {α : Type u} [BEq α] [Hashable α] :
+    Singleton α (NonEmptyHashSet α) := ⟨singleton⟩
+
+@[inline] instance {α : Type u} [BEq α] [Hashable α] :
+    Insert α (NonEmptyHashSet α) := ⟨fun a s => s.insert a⟩
+
+@[inline] instance {α : Type u} [BEq α] [Hashable α] [Inhabited α] :
+    Inhabited (NonEmptyHashSet α) := ⟨singleton default⟩
+
+@[inline] def containsThenInsert {α : Type u} [BEq α] [Hashable α]
+    (s : NonEmptyHashSet α) (a : α) : Bool × NonEmptyHashSet α :=
+  let res := s.toHashSet.containsThenInsert a
+  ⟨res.1, ⟨res.2, isEmpty_containsThenInsert_snd s.isNonEmpty a⟩⟩
+
+/-- Uses `Std.HashSet.ofList` (`HashMap.unitOfList`). Note that if `xs` contains duplicates wrt `==`,
+`ofList` keeps the last occurrence whereas `foldl insert` keeps the first. -/
+@[inline] def ofNonEmptyList {α : Type u} [BEq α] [Hashable α]
+    (xs : NonEmptyList α) : NonEmptyHashSet α :=
+  ⟨(Std.HashSet.ofList xs.tail).insert xs.head, isEmpty_insert_ofList xs.tail xs.head⟩
+
+@[inline] def ofList? {α : Type u} [BEq α] [Hashable α]
+    (xs : List α) : Option (NonEmptyHashSet α) :=
+  match xs with
+  | [] => none
+  | x :: tail => some ⟨(Std.HashSet.ofList tail).insert x, isEmpty_insert_ofList tail x⟩
+
+@[inline] def ofArray? {α : Type u} [BEq α] [Hashable α]
+    (xs : Array α) : Option (NonEmptyHashSet α) :=
+  if h : 0 < xs.size then
+    let init : NonEmptyHashSet α :=
+      ⟨(Std.HashSet.emptyWithCapacity xs.size).insert xs[0],
+        isEmpty_insert_emptyWithCapacity xs.size xs[0]⟩
+    some (xs.foldl (fun acc x => acc.insert x) init (start := 1))
+  else
+    none
+
+abbrev size {α : Type u} [BEq α] [Hashable α] (s : NonEmptyHashSet α) : Nat :=
+  s.toHashSet.size
+
+@[inline] def fold {α : Type u} [BEq α] [Hashable α] {β : Type v}
+    (f : β → α → β) (init : β) (s : NonEmptyHashSet α) : β :=
+  s.toHashSet.fold f init
+
+@[inline] def union {α : Type u} [BEq α] [Hashable α]
+    (a b : NonEmptyHashSet α) : NonEmptyHashSet α :=
+  if a.size ≤ b.size then
+    a.fold (fun acc x => acc.insert x) b
+  else
+    b.fold (fun acc x => acc.insert x) a
+
+instance {α : Type u} [BEq α] [Hashable α] :
+    Union (NonEmptyHashSet α) := ⟨union⟩
+
+-- ... (inter?, diff?, BEq, Hashable, Repr unchanged) ...
+
+end NonEmptyHashSet
+
+end NonEmpty.HashSet
