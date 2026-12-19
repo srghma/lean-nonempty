@@ -1,12 +1,12 @@
 module
 
-public import NonEmpty.StringTrimmed.Theorems
 import all Lean
 import all Init.Data.String.Lemmas.Pattern.TakeDrop.Pred
 import all Init.Omega
 import all Init.Data.String.Lemmas.TakeDrop
 import all Init.Data.String.Lemmas.Pattern.Pred
 import all Init.Data.String.Lemmas.IsEmpty
+import NonEmpty.StringTrimmed.Theorems
 
 open String
 

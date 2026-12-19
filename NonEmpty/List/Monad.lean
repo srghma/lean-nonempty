@@ -1,7 +1,9 @@
 module
 
-import Lean
 import NonEmpty.List.Basic
+import Std.Data.DTreeMap.Internal.Operations
+import Std.Internal.Order.Automation
+import Std.Tactic.BVDecide.Normalize.Prop
 
 open NonEmpty.List
 

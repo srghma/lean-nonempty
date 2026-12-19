@@ -1,6 +1,7 @@
 module
 
 import all NonEmpty.ArrayCorrectByConstruction.Basic
+public import NonEmpty.ArrayCorrectByConstruction.Basic
 
 namespace NonEmpty.ArrayCorrectByConstruction
 

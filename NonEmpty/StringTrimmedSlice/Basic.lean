@@ -1,10 +1,9 @@
 module
 
-public import NonEmpty.String
 public meta import NonEmpty.StringSlice.Basic
-public import NonEmpty.StringSlice.Basic
+import NonEmpty.StringSlice.Basic
 public import NonEmpty.StringTrimmed.Basic
-public import NonEmpty.StringTrimmedSlice.Theorems
+import NonEmpty.StringTrimmedSlice.Theorems
 
 open NonEmpty.String
 open NonEmpty.StringSlice

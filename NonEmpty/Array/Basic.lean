@@ -1,6 +1,6 @@
 module
 
-public import NonEmpty.List
+import NonEmpty.String.Basic
 public import NonEmpty.DowngradeMap
 
 public section

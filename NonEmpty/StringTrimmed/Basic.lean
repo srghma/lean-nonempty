@@ -1,11 +1,8 @@
 module
 
-public import NonEmpty.String
-public meta import NonEmpty.String.Basic
 import all NonEmpty.String
-public import NonEmpty.StringSlice.Basic
-public import NonEmpty.StringTrimmed.Theorems
 import all NonEmpty.StringTrimmed.Theorems
+public meta import NonEmpty.String.Basic
 open NonEmpty.String
 
 public section

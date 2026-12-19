@@ -1,5 +1,4 @@
 module
-import Init.Data.Array.Lemmas
 public import NonEmpty.ArrayUtil
 public import NonEmpty.DowngradeMap
 

@@ -1,10 +1,7 @@
 module
 
-public import NonEmpty.List.Basic
-public import NonEmpty.Array.Basic
-public import NonEmpty.ArrayCorrectByConstruction.Basic
 
-public import NonEmpty.Aliases.FunctorsAndScalars
+public import NonEmpty.Aliases.Functors
 
 public section
 namespace NonEmpty.Conversions

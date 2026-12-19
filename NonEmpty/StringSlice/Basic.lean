@@ -1,8 +1,7 @@
 module
 
-public import NonEmpty.String
-import Init.Data.String.Substring
-import Init.Data.String.Lemmas.IsEmpty
+public import NonEmpty.String.Basic
+import Std.Data.DTreeMap.Internal.Balancing
 
 @[expose] public section
 namespace NonEmpty.StringSlice

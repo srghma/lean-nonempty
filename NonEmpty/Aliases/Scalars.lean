@@ -1,9 +1,6 @@
 module
 
-public import NonEmpty.String
-public import NonEmpty.StringSlice
-public import NonEmpty.StringTrimmed
-public import NonEmpty.StringTrimmedSlice
+public import NonEmpty.StringTrimmedSlice.Basic
 
 public section
 namespace NonEmpty.Aliases

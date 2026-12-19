@@ -1,7 +1,8 @@
 module
 
-public import Std.Data.HashSet
 public import NonEmpty.ListCorrectByConstruction.Basic
+public import Std.Data.HashSet.Basic
+public import Std.Data.HashSet.Lemmas
 
 @[expose] public section
 

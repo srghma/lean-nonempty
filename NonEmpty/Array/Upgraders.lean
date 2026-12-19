@@ -1,10 +1,6 @@
 module
 
-public import NonEmpty.Array
-public import NonEmpty.String
-public import NonEmpty.StringSlice
-public import NonEmpty.StringTrimmed
-public import NonEmpty.StringTrimmedSlice
+import NonEmpty.StringSlice.Basic
 public import NonEmpty.Aliases.FunctorsAndScalars
 
 open NonEmpty.String

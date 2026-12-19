@@ -1,9 +1,6 @@
 module
-public import Lean.ToExpr
-import Lean
 public import NonEmpty.StringTrimmed.Basic
-import NonEmpty.String.ToExpr
-public import NonEmpty.Utils.Decidable
+public import NonEmpty.String.ToExpr
 
 open Lean Meta Elab
 

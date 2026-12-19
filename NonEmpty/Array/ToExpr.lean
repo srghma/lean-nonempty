@@ -1,6 +1,5 @@
 module
 public import Lean.ToExpr
-import Lean
 public import NonEmpty.Array.Basic
 
 open Lean Meta Elab
